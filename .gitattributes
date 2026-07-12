@@ -1,0 +1,21 @@
+*               text eol=lf
+
+*.kicad_pro     text eol=lf
+*.kicad_pcb     text eol=crlf
+*.kicad_sch     text eol=crlf
+*.kicad_jobset  text eol=lf
+
+*.gbr           text eol=crlf
+*.gbrjob        text eol=crlf
+*.pos           text eol=crlf
+*.drl           text eol=crlf
+*.d356          text eol=crlf
+*.net           text eol=crlf
+*.rpt           text eol=crlf
+*map.ps         text eol=crlf
+*pos.csv        text eol=crlf
+
+*.zip           binary
+*.pdf           binary
+*.jpg           binary
+*.jpeg          binary

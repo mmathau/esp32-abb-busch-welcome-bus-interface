@@ -1,0 +1,57 @@
+PCB statistics report
+=====================
+- Date: 12/07/2026 13:00:39
+- Project: esp32-abb-welcome
+- Board name: esp32-abb-welcome
+
+Board
+-----
+- Width: 43,0000 mm
+- Height: 47,0000 mm
+- Area: 1966,022 mm²
+- Front copper area: 1963,064 mm²
+- Back copper area: 1939,56 mm²
+- Min track clearance: 0,4339 mm
+- Min track width: 0,3000 mm
+- Min drill diameter: 0,3000 mm
+- Board stackup thickness: 1,6000 mm
+
+- Front footprint area: 1366,814 mm²
+- Back footprint area: 25,596 mm²
+- Front component density: 69,52 %
+- Back component density: 1,30 %
+Pads
+----
+- Through hole: 6
+- SMD: 189
+- Connector: 0
+- NPTH: 4
+- Castellated: 0
+- Press-fit: 0
+
+Vias
+----
+- Through vias: 216
+- Blind vias: 0
+- Buried vias: 0
+- Micro vias: 0
+
+Components
+----------
+
+|              | Front Side | Back Side | Total |
+|--------------|------------|-----------|-------|
+|THT:          |          2 |         0 |     2 |
+|SMD:          |         56 |         0 |    56 |
+|Unspecified:  |         12 |         1 |    13 |
+|Total:        |         70 |         1 |    71 |
+
+Drill holes
+-----------
+
+| Count | Shape |    X Size |    Y Size | Plated | Via/Pad | Start Layer | Stop Layer |
+|-------|-------|-----------|-----------|--------|---------|-------------|------------|
+|   216 | Round | 0,3000 mm | 0,3000 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|     4 | Round | 1,1520 mm | 1,1520 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     4 | Round | 1,0000 mm | 1,0000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 1,0922 mm | 1,0922 mm |    PTH |     Pad |        F.Cu |       B.Cu |

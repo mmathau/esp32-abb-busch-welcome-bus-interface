@@ -1,0 +1,207 @@
+substitutions:
+  device_name: "esp32-abb-busch-welcome-bus"
+  friendly_name: "ABB-Busch Welcome Bus Interface"
+  description: "ESP32-C6 ABB/Busch-Welcome Bus Interface"
+  location: "Anteroom"
+  
+  # https://github.com/Mat931/esp32-doorbell-bus-interface/wiki
+  indoor_station_address: 0x1001        # your indoor station address
+  outdoor_station_address: 0x2001       # outdoor station address
+  outdoor_door_address: 0x4001          # outdoor door address
+  three_byte_address_bool: false        # address length of your system
+  door_unlock_code: [0xab, 0xcd, 0xef]  # door unlock sequence
+
+esp32:
+  variant: ESP32C6
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+esphome:
+  name: ${device_name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+  comment: ${description}
+  area: ${location}
+  min_version: 2026.6.1
+  on_boot:
+    - lock.template.publish:
+        id: front_door
+        state: LOCKED
+    - binary_sensor.template.publish:
+        id: doorbell_indoor
+        state: OFF
+    - binary_sensor.template.publish:
+        id: doorbell_outdoor
+        state: OFF
+
+logger:
+  level: DEBUG
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+  ap:
+    ssid: ${device_name}
+    password: !secret wifi_ap_fallback_password
+
+captive_portal:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+    allow_partition_access: true
+
+remote_transmitter:
+  pin: GPIO0
+  carrier_duty_percent: 100%
+  non_blocking: true
+
+remote_receiver:
+  pin:
+    number: GPIO1
+    mode:
+      input: true
+  dump: [abbwelcome]
+  filter: 8us
+  tolerance:
+    type: time
+    value: 26us
+  idle: 1500us
+  buffer_size: 15kB
+  rmt_symbols: 96
+  clock_resolution: 500000
+  on_abbwelcome:
+    then:
+      - lambda: "char buf[192]; x.format_to(buf, 192); id(doorbell_intercom).publish_state(buf);"
+      - if:
+          condition:
+            and:
+              - lambda: "return (x.get_message_type() == 0x8d);" # unlock door response
+              - lambda: "return (x.get_source_address() == ${outdoor_door_address});"
+          then:
+            - lock.template.publish:
+                id: front_door
+                state: UNLOCKING
+            - delay: 5s # time how long the door usually stays unlocked
+            - lock.template.publish:
+                id: front_door
+                state: LOCKED
+      - if:
+          condition:
+            and:
+              - lambda: "return (x.get_message_type() == 0x11);" # doorbell indoor
+              - lambda: "return (x.get_source_address() == ${indoor_station_address});"
+          then:
+            - binary_sensor.template.publish:
+                id: doorbell_indoor
+                state: ON
+            - binary_sensor.template.publish:
+                id: doorbell_indoor
+                state: OFF
+      - if:
+          condition:
+            and:
+              - lambda: "return (x.get_message_type() == 0x01);" # doorbell outdoor
+              - lambda: "return (x.get_source_address() == ${outdoor_station_address});"
+              - lambda: "return (x.get_destination_address() == ${indoor_station_address});"
+          then:
+            - binary_sensor.template.publish:
+                id: doorbell_outdoor
+                state: ON
+            - binary_sensor.template.publish:
+                id: doorbell_outdoor
+                state: OFF
+
+binary_sensor:
+  - platform: template
+    name: Doorbell indoor
+    id: doorbell_indoor
+    icon: mdi:bell
+    device_class: sound
+    filters:
+      - delayed_off: 1s
+  - platform: template
+    name: Doorbell outdoor
+    id: doorbell_outdoor
+    icon: mdi:bell
+    device_class: sound
+    filters:
+      - delayed_off: 1s
+
+sensor:
+  - platform: wifi_signal
+    id: wifi_signal_db
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: "diagnostic"
+    disabled_by_default: true
+  - platform: uptime
+    id: uptime_info
+    name: "Uptime"
+    entity_category: "diagnostic"
+    disabled_by_default: true
+  - platform: internal_temperature
+    id: internal_temp
+    name: "Internal Temperature"
+    entity_category: "diagnostic"
+    disabled_by_default: true
+
+text_sensor:
+  - platform: template
+    name: "Doorbell Intercom"
+    id: doorbell_intercom
+    icon: mdi:bell-circle
+    update_interval: never
+    entity_category: "diagnostic"
+    disabled_by_default: true
+
+lock:
+  - platform: template
+    name: "Front Door"
+    id: front_door
+    on_unlock:
+      - then:
+          - lock.template.publish:
+              id: front_door
+              state: LOCKED
+    lock_action:
+      - then:
+          - lock.template.publish:
+              id: front_door
+              state: LOCKED
+    unlock_action:
+      - then:
+          - remote_transmitter.transmit_abbwelcome:
+              source_address: ${indoor_station_address}
+              destination_address: ${outdoor_door_address}
+              three_byte_address: ${three_byte_address_bool}
+              message_type: 0x0d # unlock door
+              data: ${door_unlock_code}
+
+button:
+  - platform: restart
+    name: "Reboot"
+  - platform: safe_mode
+    name: "Reboot (Safe Mode)"
+    entity_category: "diagnostic"
+    disabled_by_default: true
+  - platform: template
+    name: "Stop Doorbell"
+    on_press:
+      - remote_transmitter.transmit_abbwelcome:
+          source_address: ${indoor_station_address}
+          destination_address: ${outdoor_station_address}
+          three_byte_address: ${three_byte_address_bool}
+          message_type: 0x02 # end call (stops doorbell ringtone)
+          data: [0x00]
+
+status_led:
+  pin:
+    number: GPIO3
+    inverted: True

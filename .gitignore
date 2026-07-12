@@ -1,0 +1,20 @@
+# tmp files
+tmp/
+~*.kicad_???.lck
+.~lock.*#
+.DS_Store
+
+# cache
+fp-info-cache
+
+# backups
+*.bak
+*.kicad_???-bak
+\#auto_saved_files#
+*-backups/
+
+# local settings
+*.kicad_prl
+
+# esphome secrets
+esphome/secrets.yaml
