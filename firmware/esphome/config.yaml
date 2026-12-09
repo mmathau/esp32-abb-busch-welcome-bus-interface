@@ -54,7 +54,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    encryption:
     allow_partition_access: true
 
 remote_transmitter:
