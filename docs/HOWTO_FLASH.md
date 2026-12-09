@@ -1,8 +1,10 @@
+# How to flash
+
 The ESP32 on this board must be programmed with a firmware like [ESPHome](https://esphome.io/).
 
 ## ESPHome Example Configuration
 
-The example config can be found in the [config.yml](../firmware/esphome/config.yaml) file in the `firmware/esphome` folder. 
+The example config can be found in the [config.yml](../firmware/esphome/config.yaml) file in the `firmware/esphome` folder.
 
 ## Flashing
 
