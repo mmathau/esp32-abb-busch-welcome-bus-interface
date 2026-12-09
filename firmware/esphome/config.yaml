@@ -16,6 +16,8 @@ esp32:
   flash_size: 8MB
   framework:
     type: esp-idf
+    advanced:
+      flash_chip: generic
 
 esphome:
   name: ${device_name}
@@ -23,7 +25,7 @@ esphome:
   friendly_name: ${friendly_name}
   comment: ${description}
   area: ${location}
-  min_version: 2026.6.1
+  min_version: 2026.9.0
   on_boot:
     - lock.template.publish:
         id: front_door
@@ -49,6 +51,7 @@ wifi:
 captive_portal:
 
 api:
+  batch_delay: 0ms
   encryption:
     key: !secret api_encryption_key
 
@@ -78,7 +81,7 @@ remote_receiver:
   clock_resolution: 500000
   on_abbwelcome:
     then:
-      - lambda: "char buf[192]; x.format_to(buf, 192); id(doorbell_intercom).publish_state(buf);"
+      - lambda: "char buf[192]; x.format_to(buf, 192); id(bus_traffic).publish_state(buf);"
       - if:
           condition:
             and:
@@ -154,9 +157,9 @@ sensor:
 
 text_sensor:
   - platform: template
-    name: "Doorbell Intercom"
-    id: doorbell_intercom
-    icon: mdi:bell-circle
+    name: "Bus Traffic"
+    id: bus_traffic
+    icon: mdi:console-line
     update_interval: never
     entity_category: "diagnostic"
     disabled_by_default: true
